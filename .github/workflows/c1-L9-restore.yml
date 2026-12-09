@@ -13,7 +13,7 @@ jobs:
         id: restore
         uses: actions/cache/restore@v4
         with:
-          path: ~/.npm
+          path: /home/runner/.npm
           key: node-cache-Linux-x64-npm-37cb028c0f797e35c212a4d620291841dc338388391e147e82ce12fc973bd9dc
       - name: c1-L9 inspect restored cache
         run: |
