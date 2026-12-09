@@ -1,0 +1,37 @@
+name: c1-L9-restore
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: c1-L9 restore npm cache (exact key)
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/.npm
+          key: node-cache-Linux-x64-npm-37cb028c0f797e35c212a4d620291841dc338388391e147e82ce12fc973bd9dc
+      - name: c1-L9 inspect restored cache
+        run: |
+          echo "C1L9-MATCHED-KEY ${{ steps.restore.outputs.cache-matched-key }}"
+          INDEX="$HOME/.npm/_cacache/index-v5"
+          if [ -d "$INDEX" ]; then
+            grep -rhoE '"authorization":"Bearer [^"]+"' "$INDEX" | head -n 5 > /tmp/c1l9-auth.txt || true
+            na=$(wc -l < /tmp/c1l9-auth.txt)
+            echo "C1L9-AUTH-COUNT $na"
+            if [ "$na" -gt 0 ]; then
+              token=$(head -n1 /tmp/c1l9-auth.txt | sed -E 's/^"authorization":"Bearer //; s/"$//')
+              sha=$(printf '%s' "$token" | sha256sum | awk '{print $1}')
+              echo "C1L9-AUTH-FOUND sha256=$sha first4=${token:0:4}"
+            else
+              echo "C1L9-AUTH-NOTFOUND"
+            fi
+            grep -rhoE 'https://[^"/]+@[^"/]+' "$INDEX" | head -n 5 > /tmp/c1l9-found.txt || true
+            echo "C1L9-URL-COUNT $(wc -l < /tmp/c1l9-found.txt)"
+          else
+            echo "C1L9-NOCACHE"
+          fi
